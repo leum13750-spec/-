@@ -1,0 +1,995 @@
+```html
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RP Archive Hub - Text Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        // 베이지 테마 (기본)
+                        beige: {
+                            50: '#FCFBF9',
+                            100: '#F5F0E6',
+                            200: '#E8DECE',
+                            300: '#D6C5AD',
+                            400: '#BFA889',
+                            500: '#A68A64',
+                            600: '#8A704D',
+                            700: '#6E5739',
+                            800: '#52412A',
+                            900: '#3A2C1C',
+                        },
+                        // 다크 테마
+                        rpdark: {
+                            bg: '#121212',
+                            card: '#1E1E1E',
+                            border: '#2A2A2A',
+                            text: '#E0E0E0',
+                            subtext: '#888888'
+                        }
+                    },
+                    fontFamily: {
+                        paperlogy: ['Paperlogy', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 페이퍼로지(Paperlogy) 웹폰트 로드 */
+        @font-face {
+            font-family: 'Paperlogy';
+            font-weight: 300;
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-3Light.woff2') format('woff2');
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            font-weight: 500;
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Paperlogy';
+            font-weight: 700;
+            src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+            font-style: normal;
+        }
+        
+        body { font-family: 'Paperlogy', sans-serif; font-weight: 300; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D6C5AD; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #4A4A4A; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #BFA889; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modals */
+        .glass-modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+        }
+        .dark .glass-modal {
+            background: rgba(30, 30, 30, 0.95);
+        }
+
+        /* 텍스트 서식 관련 스타일 클래스 */
+        .format-dialogue { font-weight: 500; color: #3A2C1C; } /* "대사" */
+        .dark .format-dialogue { color: #F5F0E6; }
+        
+        .format-action { color: #8A704D; opacity: 0.9; } /* *지문* */
+        .dark .format-action { color: #888888; }
+        
+        .format-bold { font-weight: 700; } /* **볼드** */
+        .format-italic { font-style: italic; } /* /이태릭/ */
+    </style>
+</head>
+<body class="bg-beige-100 text-beige-900 dark:bg-rpdark-bg dark:text-rpdark-text transition-colors duration-300 h-screen flex overflow-hidden">
+
+    <!-- 사이드바 (데스크톱) -->
+    <aside class="w-16 md:w-64 bg-white/50 dark:bg-rpdark-card/50 border-r border-beige-200 dark:border-rpdark-border flex flex-col justify-between hidden sm:flex z-20 flex-shrink-0">
+        <div>
+            <div class="h-16 flex items-center justify-center md:justify-start md:px-6 border-b border-beige-200 dark:border-rpdark-border cursor-pointer" onclick="goHome()">
+                <i data-lucide="book-open" class="w-6 h-6 text-beige-600 dark:text-beige-400"></i>
+                <span class="ml-3 font-bold text-lg hidden md:block tracking-tight">RP Hub</span>
+            </div>
+            <nav class="p-4 space-y-2">
+                <button onclick="goHome()" class="w-full flex items-center justify-center md:justify-start p-3 rounded-xl hover:bg-beige-200/50 dark:hover:bg-rpdark-border transition-colors group">
+                    <i data-lucide="list" class="w-5 h-5"></i>
+                    <span class="ml-3 font-medium hidden md:block">내 목록</span>
+                </button>
+                <button onclick="showImportModal()" class="w-full flex items-center justify-center md:justify-start p-3 rounded-xl hover:bg-beige-200/50 dark:hover:bg-rpdark-border transition-colors group">
+                    <i data-lucide="file-up" class="w-5 h-5"></i>
+                    <span class="ml-3 font-medium hidden md:block">파일 불러오기</span>
+                </button>
+                <button onclick="openConverter()" class="w-full flex items-center justify-center md:justify-start p-3 rounded-xl bg-beige-600 text-white dark:bg-beige-700 hover:bg-beige-700 transition-colors mt-4">
+                    <i data-lucide="plus" class="w-5 h-5"></i>
+                    <span class="ml-3 font-medium hidden md:block">새 작성</span>
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-beige-200 dark:border-rpdark-border space-y-2">
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-center md:justify-start p-3 rounded-xl hover:bg-beige-200/50 dark:hover:bg-rpdark-border transition-colors text-sm">
+                <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                <span class="ml-3 hidden md:block theme-text">다크 모드</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 모바일 하단 네비게이션 -->
+    <div class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-rpdark-card/90 border-t border-beige-200 dark:border-rpdark-border z-40 flex justify-around p-3 pb-safe">
+        <button onclick="goHome()" class="p-2 flex flex-col items-center">
+            <i data-lucide="list" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px]">목록</span>
+        </button>
+        <button onclick="openConverter()" class="p-2 flex flex-col items-center">
+            <i data-lucide="plus" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px]">새 작성</span>
+        </button>
+        <button onclick="showImportModal()" class="p-2 flex flex-col items-center">
+            <i data-lucide="file-up" class="w-6 h-6 mb-1"></i>
+            <span class="text-[10px]">불러오기</span>
+        </button>
+        <button onclick="toggleTheme()" class="p-2 flex flex-col items-center">
+            <i data-lucide="moon" class="w-6 h-6 mb-1 block dark:hidden"></i>
+            <i data-lucide="sun" class="w-6 h-6 mb-1 hidden dark:block"></i>
+            <span class="text-[10px]">테마</span>
+        </button>
+    </div>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 flex flex-col min-h-0 relative w-full" id="main-container">
+        
+        <!-- 뷰 1: 로딩 화면 -->
+        <div id="view-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-beige-100 dark:bg-rpdark-bg z-50">
+            <i data-lucide="loader-2" class="w-8 h-8 animate-spin mb-4 text-beige-500"></i>
+            <p class="font-medium text-sm">로딩 중...</p>
+        </div>
+
+        <!-- 뷰 2: 홈 (기본 목록) -->
+        <div id="view-home" class="hidden h-full overflow-y-auto p-4 md:p-10 pb-24 sm:pb-10 fade-in">
+            <div class="max-w-4xl mx-auto h-full flex flex-col">
+                <div class="flex items-end justify-between mb-8 border-b border-beige-200 dark:border-rpdark-border pb-4 flex-shrink-0">
+                    <h1 class="text-2xl font-bold tracking-tight">저장된 이야기 목록</h1>
+                </div>
+
+                <!-- 그리드 리스트 영역 -->
+                <div id="workspace-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-10">
+                    <!-- 카드 동적 생성 -->
+                </div>
+
+                <div id="empty-workspace" class="hidden flex-1 flex flex-col items-center justify-center py-20 text-center">
+                    <div class="mb-4 text-beige-400 dark:text-rpdark-subtext">
+                        <i data-lucide="book-dashed" class="w-12 h-12 mx-auto"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">저장된 데이터가 없습니다.</h3>
+                    <p class="text-sm mb-6 text-beige-600 dark:text-rpdark-subtext">새로운 글을 작성하거나 기존 파일을 불러오세요.</p>
+                    <div class="flex gap-3">
+                        <button onclick="openConverter()" class="px-5 py-2.5 bg-beige-600 text-white rounded-lg text-sm">새로 작성</button>
+                        <button onclick="showImportModal()" class="px-5 py-2.5 bg-white dark:bg-rpdark-card border border-beige-300 dark:border-rpdark-border rounded-lg text-sm">파일 불러오기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 뷰 3: 텍스트 파싱 컨버터 (새 백업) -->
+        <div id="view-converter" class="hidden h-full overflow-y-auto p-4 md:p-10 pb-24 sm:pb-10 fade-in bg-white dark:bg-rpdark-bg">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-6 pb-4 border-b border-beige-200 dark:border-rpdark-border flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold">새 텍스트 작성 / 변환</h2>
+                        <p class="text-sm mt-1 opacity-70">원본 텍스트를 붙여넣어 정리하거나, 바로 빈 캔버스로 시작할 수 있습니다.</p>
+                    </div>
+                    <button onclick="goHome()" class="p-2 hover:bg-beige-100 dark:hover:bg-rpdark-border rounded-lg">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1 opacity-70">제목</label>
+                            <input type="text" id="conv-title" placeholder="제목 없는 이야기" class="w-full bg-beige-50 dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded-lg px-4 py-2 text-sm focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1 opacity-70">내 이름 (User)</label>
+                            <input type="text" id="conv-user" value="User" class="w-full bg-beige-50 dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded-lg px-4 py-2 text-sm focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1 opacity-70">상대방 이름 (Char)</label>
+                            <input type="text" id="conv-char" value="Character" class="w-full bg-beige-50 dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded-lg px-4 py-2 text-sm focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="flex justify-between items-end mb-1">
+                            <span class="block text-xs font-bold opacity-70">대화 원본 텍스트</span>
+                            <span class="text-[10px] opacity-50">형식: "이름: 내용"</span>
+                        </label>
+                        <textarea id="conv-raw" rows="15" placeholder="User: 안녕?\nCharacter: 반가워!\n\n위 형식으로 붙여넣으면 소설 형태로 변환됩니다." class="w-full bg-beige-50 dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded-lg px-4 py-4 text-sm leading-relaxed focus:outline-none resize-y"></textarea>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                        <button onclick="processRawText()" class="w-full sm:w-2/3 bg-beige-600 text-white rounded-lg py-3 hover:bg-beige-700 flex items-center justify-center gap-2">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> 이 내용으로 열기
+                        </button>
+                        <button onclick="createBlankBackup()" class="w-full sm:w-1/3 bg-white dark:bg-rpdark-card border border-beige-300 dark:border-rpdark-border rounded-lg py-3 hover:bg-beige-50 dark:hover:bg-rpdark-border">
+                            빈 캔버스로 시작
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 뷰 4: 소설 뷰어 / 에디터 -->
+        <div id="view-chat" class="hidden h-full flex flex-col bg-beige-100 dark:bg-[#121212] fade-in relative">
+            
+            <!-- 상단 헤더 -->
+            <header class="h-14 flex-shrink-0 bg-white/90 dark:bg-rpdark-card/90 border-b border-beige-200 dark:border-rpdark-border px-4 flex items-center justify-between z-10">
+                <div class="flex items-center gap-3 w-[60%] sm:w-1/2">
+                    <button onclick="goHome()" class="p-2 -ml-2 rounded-lg hover:bg-beige-100 dark:hover:bg-rpdark-border transition-colors flex-shrink-0">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0 flex-1 flex flex-col justify-center">
+                        <input type="text" id="chat-title" class="bg-transparent border-none focus:outline-none font-bold text-base w-full truncate" placeholder="제목 입력" readonly>
+                        <input type="text" id="chat-char" class="bg-transparent border-none focus:outline-none text-xs opacity-60 w-full truncate mt-0.5" placeholder="캐릭터명" readonly>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-1 md:gap-2 flex-shrink-0">
+                    <button id="btn-share" onclick="generateShareLink()" class="p-2 rounded-lg hover:bg-beige-100 dark:hover:bg-rpdark-border transition-colors tooltip" title="뷰어 링크 공유">
+                        <i data-lucide="share" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    </button>
+                    
+                    <button id="btn-save" onclick="saveAndGoHome()" class="px-3 py-1.5 rounded-lg bg-beige-800 text-white dark:bg-beige-200 dark:text-rpdark-bg hover:opacity-80 transition-colors text-sm font-bold flex items-center gap-1" title="저장하고 나가기">
+                        <i data-lucide="save" class="w-4 h-4"></i> <span class="hidden md:inline">저장</span>
+                    </button>
+                    
+                    <div class="relative group">
+                        <button class="p-2 rounded-lg hover:bg-beige-100 dark:hover:bg-rpdark-border transition-colors">
+                            <i data-lucide="download" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </button>
+                        <div class="absolute right-0 mt-1 w-32 bg-white dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
+                            <button onclick="exportData('json')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-beige-50 dark:hover:bg-rpdark-border">JSON 다운로드</button>
+                            <button onclick="exportData('txt')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-beige-50 dark:hover:bg-rpdark-border border-t border-beige-100 dark:border-rpdark-border">TXT 다운로드</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 소설 읽기 스크롤 영역 -->
+            <div id="chat-scroll-container" class="flex-1 overflow-y-auto w-full relative">
+                <div class="max-w-3xl mx-auto bg-white dark:bg-rpdark-bg min-h-full border-x border-beige-200 dark:border-rpdark-border p-6 md:p-12 pb-[160px]">
+                    <div id="chat-messages" class="space-y-4">
+                        <!-- 텍스트 동적 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 고정 입력창 (편집 모드에서만 표시) -->
+            <div id="chat-input-area" class="hidden absolute bottom-0 left-0 right-0 bg-white/95 dark:bg-rpdark-card/95 border-t border-beige-200 dark:border-rpdark-border p-3 sm:p-4 pb-safe z-20">
+                <div class="max-w-4xl mx-auto flex flex-col gap-2">
+                    <div class="flex items-center justify-between px-1">
+                         <div class="flex items-center gap-2">
+                             <select id="msg-sender" class="bg-beige-50 dark:bg-rpdark-bg border border-beige-200 dark:border-rpdark-border rounded px-2 py-1 text-xs focus:outline-none cursor-pointer">
+                                <option value="user">User</option>
+                                <option value="char">Character</option>
+                            </select>
+                         </div>
+                         <div class="flex items-center gap-3">
+                             <span class="hidden sm:inline text-[10px] opacity-60">
+                                 *지문* &nbsp; "대사" &nbsp; **볼드** &nbsp; /이탤릭/
+                             </span>
+                             <span class="text-[10px] opacity-60">본문 클릭 시 수정 (Shift+Enter 줄바꿈)</span>
+                         </div>
+                    </div>
+                    
+                    <div class="flex gap-2 items-end">
+                        <textarea id="msg-input" rows="1" class="flex-1 bg-beige-50 dark:bg-rpdark-bg border border-beige-200 dark:border-rpdark-border rounded-lg px-4 py-3 text-[13px] focus:outline-none resize-none max-h-32" placeholder="새로운 내용을 이어가세요..."></textarea>
+                        <button onclick="appendMessage()" class="h-[44px] w-[44px] bg-beige-800 text-white dark:bg-beige-200 dark:text-rpdark-bg rounded-lg hover:opacity-80 flex-shrink-0 flex items-center justify-center">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 모달: 파일 불러오기 -->
+    <div id="modal-import" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40" onclick="closeModals()"></div>
+        <div class="glass-modal w-full max-w-sm rounded-xl relative z-10 p-6 fade-in shadow-2xl">
+            <h3 class="text-lg font-bold mb-1">파일 불러오기</h3>
+            <p class="text-xs opacity-70 mb-5">JSON은 즉시 열리고, TXT는 편집기로 열립니다.</p>
+            
+            <div class="border border-dashed border-beige-300 dark:border-rpdark-border rounded-lg p-6 text-center cursor-pointer hover:bg-beige-50 dark:hover:bg-rpdark-bg" onclick="document.getElementById('file-upload').click()">
+                <i data-lucide="upload" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                <p class="text-sm font-medium">클릭하여 선택</p>
+            </div>
+            <input type="file" id="file-upload" class="hidden" accept=".json,.txt" onchange="handleFileUpload(event)">
+            
+            <div class="mt-4 flex justify-end">
+                <button onclick="closeModals()" class="px-4 py-2 rounded text-sm bg-beige-100 dark:bg-rpdark-border">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달: 공유된 링크 확인 -->
+    <div id="modal-link-result" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/40" onclick="closeModals()"></div>
+        <div class="glass-modal w-full max-w-md rounded-xl relative z-10 p-6 fade-in text-center shadow-2xl">
+            <div class="w-12 h-12 bg-beige-800 text-white dark:bg-beige-200 dark:text-rpdark-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="link" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold mb-1">뷰어 링크가 생성되었습니다</h3>
+            <p class="text-sm opacity-70 mb-5">이 링크를 복사하여 전달하면 누구든 읽기 전용으로 볼 수 있습니다.</p>
+            
+            <div class="flex items-center gap-2 bg-beige-50 dark:bg-rpdark-bg border border-beige-200 dark:border-rpdark-border p-2 rounded-lg mb-6">
+                <input type="text" id="generated-link" class="bg-transparent border-none focus:outline-none w-full text-xs px-2" readonly>
+                <button onclick="copyToClipboard('generated-link')" class="p-2 bg-white dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded hover:bg-beige-100 shrink-0">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <button onclick="closeModals()" class="w-full px-4 py-2.5 rounded-lg bg-beige-800 text-white dark:bg-beige-200 dark:text-rpdark-bg text-sm font-bold">확인</button>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 -translate-y-20 opacity-0 transition-all duration-300 z-[100] bg-beige-800 text-white dark:bg-beige-200 dark:text-rpdark-bg px-5 py-3 rounded shadow-lg text-sm font-medium flex items-center gap-3 pointer-events-none">
+        <span id="toast-msg">알림 메시지</span>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 전역 앱 상태 관리
+        window.appState = {
+            db: null,
+            auth: null,
+            user: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'rp-archive-hub-v7',
+            localBackups: JSON.parse(localStorage.getItem('rp_local_backups') || '[]'),
+            currentChat: null,
+            isEditMode: false,
+            isCloud: false
+        };
+
+        // 초기화
+        async function initApp() {
+            try {
+                if (typeof __firebase_config !== 'undefined') {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    window.appState.auth = getAuth(app);
+                    window.appState.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(window.appState.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(window.appState.auth);
+                    }
+
+                    onAuthStateChanged(window.appState.auth, (user) => {
+                        window.appState.user = user;
+                        if(user) checkUrlParameters();
+                    });
+                } else {
+                    checkUrlParameters(); 
+                }
+            } catch (error) {
+                console.error("Firebase init failed", error);
+                checkUrlParameters();
+            }
+        }
+
+        lucide.createIcons();
+
+        window.toggleTheme = function() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        };
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark'); 
+        }
+
+        async function checkUrlParameters() {
+            const params = new URLSearchParams(window.location.search);
+            const shareId = params.get('share');
+
+            if (shareId && window.appState.db && window.appState.user) {
+                await loadSharedChat(shareId);
+            } else {
+                goHome();
+            }
+        }
+
+        // 공유 링크로 접속 시 (뷰어 모드)
+        async function loadSharedChat(shareId) {
+            hideAllViews();
+            document.getElementById('view-loading').classList.remove('hidden');
+            
+            try {
+                const docRef = doc(window.appState.db, 'artifacts', window.appState.appId, 'public', 'data', 'chat_archives', shareId);
+                const docSnap = await getDoc(docRef);
+
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const chatData = JSON.parse(data.dataString);
+                    chatData.id = shareId; 
+                    
+                    window.appState.currentChat = chatData;
+                    window.appState.isCloud = true;
+                    window.appState.isEditMode = false; // 항상 읽기 전용 뷰어
+
+                    renderChatView();
+                } else {
+                    showToast("존재하지 않거나 삭제된 아카이브입니다.");
+                    goHome();
+                }
+            } catch (error) {
+                showToast("데이터를 불러오는데 실패했습니다.");
+                goHome();
+            }
+        }
+
+        function hideAllViews() {
+            document.getElementById('view-loading').classList.add('hidden');
+            document.getElementById('view-home').classList.add('hidden');
+            document.getElementById('view-converter').classList.add('hidden');
+            document.getElementById('view-chat').classList.add('hidden');
+        }
+
+        // 홈 화면 (목록) 그리기 - 가장 중요한 수정 부분
+        window.goHome = function() {
+            hideAllViews();
+            document.getElementById('view-home').classList.remove('hidden');
+            window.history.pushState({}, document.title, window.location.pathname);
+            
+            window.appState.currentChat = null;
+            window.appState.isCloud = false;
+            
+            renderWorkspace();
+        };
+
+        // 로컬 목록을 렌더링. 저장 후 항상 스토리지 최신값을 가져와 동기화시킴.
+        window.renderWorkspace = function() {
+            const grid = document.getElementById('workspace-grid');
+            const empty = document.getElementById('empty-workspace');
+            grid.innerHTML = '';
+            
+            // 데이터 강제 재동기화 (버그 픽스 핵심)
+            window.appState.localBackups = JSON.parse(localStorage.getItem('rp_local_backups') || '[]');
+            const backups = window.appState.localBackups;
+
+            if (backups.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            backups.forEach(chat => {
+                const msgCount = chat.messages ? chat.messages.length : 0;
+                let lastMsg = '내용 없음';
+                try {
+                    if(msgCount > 0 && chat.messages[msgCount-1] && chat.messages[msgCount-1].text) {
+                        lastMsg = chat.messages[msgCount-1].text.split('\n')[0]; // 첫 줄만
+                    }
+                } catch(e) {}
+                
+                const card = document.createElement('div');
+                card.className = "bg-white dark:bg-rpdark-card rounded-xl p-5 border border-beige-200 dark:border-rpdark-border cursor-pointer hover:bg-beige-50 dark:hover:bg-rpdark-bg transition-colors flex flex-col h-[130px]";
+                card.onclick = () => openLocalChat(chat.id);
+                
+                card.innerHTML = `
+                    <div class="truncate mb-2">
+                        <h4 class="font-bold text-lg truncate">${chat.title || '제목 없음'}</h4>
+                        <p class="text-xs opacity-60 truncate">${chat.character || '알 수 없음'}</p>
+                    </div>
+                    <div class="flex-1 overflow-hidden opacity-80">
+                        <p class="text-[13px] line-clamp-2 leading-relaxed">${lastMsg}</p>
+                    </div>
+                    <div class="mt-2 text-[10px] opacity-50 flex justify-between">
+                        <span>단락 ${msgCount}개</span>
+                        <span>${new Date(chat.updatedAt || chat.id).toLocaleDateString()}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        };
+
+        window.openLocalChat = function(id) {
+            const chat = window.appState.localBackups.find(c => c.id == id);
+            if(chat) {
+                window.appState.currentChat = JSON.parse(JSON.stringify(chat)); 
+                window.appState.isCloud = false;
+                window.appState.isEditMode = true; 
+                renderChatView();
+            }
+        };
+
+        window.openConverter = function() {
+            hideAllViews();
+            document.getElementById('view-converter').classList.remove('hidden');
+            document.getElementById('conv-title').value = '';
+            document.getElementById('conv-user').value = 'User';
+            document.getElementById('conv-char').value = 'Character';
+            document.getElementById('conv-raw').value = '';
+        };
+
+        window.processRawText = function() {
+            const title = document.getElementById('conv-title').value || '새로운 이야기';
+            const userName = document.getElementById('conv-user').value.trim() || 'User';
+            const charName = document.getElementById('conv-char').value.trim() || 'Character';
+            const rawText = document.getElementById('conv-raw').value;
+
+            if(!rawText.trim()) {
+                showToast("텍스트를 입력해주세요.");
+                return;
+            }
+
+            const messages = [];
+            const lines = rawText.split('\n');
+            let currentSpeaker = userName;
+            let currentText = '';
+
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+
+                const match = line.match(/^([^:]+):\s*(.*)/);
+                if (match && match[1].length < 20) { 
+                    if (currentText) {
+                        messages.push({
+                            name: currentSpeaker,
+                            text: currentText.trim(),
+                            isUser: currentSpeaker.toLowerCase() === userName.toLowerCase()
+                        });
+                    }
+                    currentSpeaker = match[1].trim();
+                    currentText = match[2] + '\n';
+                } else {
+                    currentText += line + '\n';
+                }
+            }
+            if (currentText) {
+                messages.push({
+                    name: currentSpeaker,
+                    text: currentText.trim(),
+                    isUser: currentSpeaker.toLowerCase() === userName.toLowerCase()
+                });
+            }
+
+            const newChat = {
+                id: Date.now().toString(),
+                title: title,
+                character: charName,
+                messages: messages,
+                updatedAt: Date.now()
+            };
+
+            saveToLocalAndOpen(newChat);
+        };
+
+        window.createBlankBackup = function() {
+            const title = document.getElementById('conv-title').value || '새로운 이야기';
+            const charName = document.getElementById('conv-char').value || 'Character';
+
+            const newChat = {
+                id: Date.now().toString(),
+                title: title,
+                character: charName,
+                messages: [],
+                updatedAt: Date.now()
+            };
+
+            saveToLocalAndOpen(newChat);
+        };
+
+        function saveToLocalAndOpen(newChat) {
+            window.appState.currentChat = newChat;
+            window.appState.isCloud = false;
+            window.appState.isEditMode = true;
+            
+            // 새 데이터 생성 시 바로 메모리와 로컬스토리지에 밀어넣음
+            window.appState.localBackups.unshift(newChat);
+            localStorage.setItem('rp_local_backups', JSON.stringify(window.appState.localBackups));
+            
+            renderChatView();
+        }
+
+        window.renderChatView = function() {
+            hideAllViews();
+            const chatView = document.getElementById('view-chat');
+            chatView.classList.remove('hidden');
+
+            const chat = window.appState.currentChat;
+            const isEdit = window.appState.isEditMode;
+
+            const titleInput = document.getElementById('chat-title');
+            const charInput = document.getElementById('chat-char');
+            titleInput.value = chat.title || '';
+            charInput.value = chat.character || '';
+            
+            titleInput.readOnly = !isEdit;
+            charInput.readOnly = !isEdit;
+            
+            if(isEdit) {
+                titleInput.classList.remove('pointer-events-none');
+                charInput.classList.remove('pointer-events-none');
+                titleInput.oninput = autoSaveLocally;
+                charInput.oninput = autoSaveLocally;
+            } else {
+                titleInput.classList.add('pointer-events-none');
+                charInput.classList.add('pointer-events-none');
+                titleInput.oninput = null;
+                charInput.oninput = null;
+            }
+
+            document.getElementById('btn-share').classList.toggle('hidden', !isEdit); 
+            document.getElementById('btn-save').classList.toggle('hidden', !isEdit);
+            document.getElementById('chat-input-area').classList.toggle('hidden', !isEdit);
+
+            renderMessages();
+        };
+
+        // 소설 포맷 텍스트 파싱
+        function formatNovelText(rawText) {
+            if(!rawText) return "";
+            let text = rawText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            
+            // 파싱 순서: 이탤릭 -> 볼드 -> 지문 -> 대사 -> 줄바꿈
+            text = text.replace(/\/(.*?)\//g, '<em class="format-italic">$1</em>');
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong class="format-bold">$1</strong>');
+            text = text.replace(/\*(.*?)\*/g, '<span class="format-action">$1</span>');
+            text = text.replace(/"([^"]+)"/g, '<span class="format-dialogue">"$1"</span>');
+            text = text.replace(/\n/g, '<br>');
+            
+            return text;
+        }
+
+        window.enableEdit = function(index) {
+            if(!window.appState.isEditMode) return;
+            const displayDiv = document.getElementById(`msg-display-${index}`);
+            const editArea = document.getElementById(`msg-edit-${index}`);
+            
+            displayDiv.classList.add('hidden');
+            editArea.classList.remove('hidden');
+            
+            editArea.value = window.appState.currentChat.messages[index].text;
+            editArea.focus();
+            
+            editArea.style.height = 'auto';
+            editArea.style.height = (editArea.scrollHeight) + 'px';
+        };
+
+        window.saveEdit = function(index) {
+            const editArea = document.getElementById(`msg-edit-${index}`);
+            const newText = editArea.value.trim();
+            
+            if (newText === "") {
+                window.deleteMessage(index);
+                return;
+            }
+            
+            window.appState.currentChat.messages[index].text = newText;
+            autoSaveLocally(); // 수정 저장
+            renderMessages();
+        };
+
+        // 메시지 렌더링 (소설 형식, 폰트사이즈 14px 적용)
+        window.renderMessages = function() {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            const messages = window.appState.currentChat.messages || [];
+
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center opacity-40 py-20 text-center pointer-events-none">
+                        <i data-lucide="feather" class="w-10 h-10 mb-3"></i>
+                        <p class="text-sm">아직 쓰여진 이야기가 없습니다.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const isEdit = window.appState.isEditMode;
+
+            messages.forEach((msg, index) => {
+                const charName = document.getElementById('chat-char').value || 'Character';
+                const displayName = msg.name || (msg.isUser ? 'User' : charName);
+                
+                const nameColor = 'text-beige-800 dark:text-beige-200';
+                
+                const deleteBtn = isEdit ? 
+                    `<button onclick="deleteMessage(${index})" class="opacity-0 group-hover:opacity-100 p-1 text-red-400 hover:text-red-500 transition-opacity ml-2 tooltip" title="삭제"><i data-lucide="trash-2" class="w-3 h-3"></i></button>` : '';
+
+                const formattedText = formatNovelText(msg.text);
+                const clickAttr = isEdit ? `onclick="enableEdit(${index})"` : '';
+                const hoverClass = isEdit ? 'cursor-pointer hover:bg-beige-50 dark:hover:bg-rpdark-card rounded p-1 -m-1' : '';
+
+                const block = document.createElement('div');
+                block.className = `w-full group relative mb-6`;
+                
+                // 본문: text-[14px], 수정영역: text-[13px] (2px씩 줄임)
+                block.innerHTML = `
+                    <div class="text-[13px] font-bold ${nameColor} mb-1 flex items-center opacity-80">
+                        ${displayName}
+                        ${deleteBtn}
+                    </div>
+                    <div id="msg-display-${index}" ${clickAttr} class="${hoverClass} transition-colors text-[14px] leading-[1.8]">
+                        ${formattedText}
+                    </div>
+                    <textarea id="msg-edit-${index}" class="hidden w-full bg-white dark:bg-rpdark-card border border-beige-200 dark:border-rpdark-border rounded p-3 text-[13px] focus:outline-none resize-y leading-[1.8]" onblur="saveEdit(${index})"></textarea>
+                `;
+                
+                container.appendChild(block);
+                const txtArea = document.getElementById(`msg-edit-${index}`);
+                if(txtArea) {
+                    txtArea.addEventListener('input', function() {
+                        this.style.height = 'auto';
+                        this.style.height = (this.scrollHeight) + 'px';
+                    });
+                }
+            });
+            
+            setTimeout(() => {
+                const scrollContainer = document.getElementById('chat-scroll-container');
+                if(scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
+            }, 50);
+            
+            lucide.createIcons();
+        };
+
+        window.appendMessage = function() {
+            const input = document.getElementById('msg-input');
+            const senderType = document.getElementById('msg-sender').value;
+            const text = input.value.trim();
+            
+            if(!text) return;
+
+            const isUser = senderType === 'user';
+            const name = isUser ? 'User' : (document.getElementById('chat-char').value || 'Character');
+
+            if(!window.appState.currentChat.messages) window.appState.currentChat.messages = [];
+            
+            window.appState.currentChat.messages.push({
+                name: name,
+                text: text,
+                isUser: isUser
+            });
+
+            input.value = '';
+            input.style.height = 'auto';
+            renderMessages();
+            autoSaveLocally(); // 추가 시 저장
+        };
+
+        document.getElementById('msg-input').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+            if(this.scrollHeight > 120) this.style.overflowY = 'auto';
+            else this.style.overflowY = 'hidden';
+        });
+
+        document.getElementById('msg-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                appendMessage();
+            }
+        });
+
+        window.deleteMessage = function(index) {
+            window.appState.currentChat.messages.splice(index, 1);
+            renderMessages();
+            autoSaveLocally(); // 삭제 시 저장
+        };
+
+        // 로컬 데이터 자동 저장 로직 견고화
+        window.autoSaveLocally = function() {
+            if (window.appState.isCloud) return; 
+            
+            const chat = window.appState.currentChat;
+            if(!chat) return;
+
+            const titleEl = document.getElementById('chat-title');
+            const charEl = document.getElementById('chat-char');
+            
+            if(titleEl) chat.title = titleEl.value || '제목 없음';
+            if(charEl) chat.character = charEl.value || '알 수 없음';
+            chat.updatedAt = Date.now();
+
+            let localBackups = JSON.parse(localStorage.getItem('rp_local_backups') || '[]');
+            const idx = localBackups.findIndex(c => c.id === chat.id);
+            
+            if (idx >= 0) {
+                localBackups[idx] = chat;
+            } else {
+                localBackups.unshift(chat);
+            }
+            
+            localStorage.setItem('rp_local_backups', JSON.stringify(localBackups));
+            window.appState.localBackups = localBackups; // 인메모리 상태도 확실히 동기화
+        }
+
+        // 저장하고 홈으로
+        window.saveAndGoHome = function() {
+            autoSaveLocally(); 
+            showToast("안전하게 저장되었습니다.");
+            goHome(); // 홈으로 이동하면서 renderWorkspace가 실행되어 갱신됨
+        };
+
+        window.showImportModal = () => { document.getElementById('modal-import').classList.remove('hidden'); };
+        window.closeModals = () => { document.querySelectorAll('.fixed.inset-0.z-50').forEach(el => el.classList.add('hidden')); };
+
+        // 뷰어 링크 공유
+        window.generateShareLink = async function() {
+            if(!window.appState.user || !window.appState.db) {
+                showToast("데이터베이스에 연결할 수 없습니다.");
+                return;
+            }
+
+            const chat = window.appState.currentChat;
+            chat.title = document.getElementById('chat-title').value;
+            chat.character = document.getElementById('chat-char').value;
+
+            const cloudId = Math.random().toString(36).substring(2, 12);
+            showToast("링크를 생성하는 중입니다...");
+            
+            try {
+                const docRef = doc(window.appState.db, 'artifacts', window.appState.appId, 'public', 'data', 'chat_archives', cloudId);
+                await setDoc(docRef, {
+                    dataString: JSON.stringify(chat),
+                    createdAt: Date.now()
+                });
+
+                closeModals();
+                const link = `${window.location.origin}${window.location.pathname}?share=${cloudId}`;
+                document.getElementById('generated-link').value = link;
+                document.getElementById('modal-link-result').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error(error);
+                showToast("링크 생성에 실패했습니다.");
+            }
+        };
+
+        window.exportData = function(format) {
+            const chat = window.appState.currentChat;
+            chat.title = document.getElementById('chat-title').value || '제목 없음';
+            chat.character = document.getElementById('chat-char').value || '알 수 없음';
+
+            let content = '';
+            let type = '';
+            let ext = '';
+
+            if (format === 'json') {
+                content = JSON.stringify(chat, null, 2);
+                type = 'application/json';
+                ext = '.json';
+            } else if (format === 'txt') {
+                content = `Title: ${chat.title}\nCharacter: ${chat.character}\n\n`;
+                if(chat.messages) {
+                    chat.messages.forEach(m => {
+                        content += `${m.name}: ${m.text}\n\n`;
+                    });
+                }
+                type = 'text/plain';
+                ext = '.txt';
+            }
+
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${chat.title.replace(/[^a-z0-9가-힣]/gi, '_')}_backup${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`다운로드 되었습니다.`);
+        };
+
+        window.handleFileUpload = function(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+
+                if (file.name.toLowerCase().endsWith('.txt')) {
+                    closeModals();
+                    openConverter();
+                    document.getElementById('conv-title').value = file.name.replace('.txt','');
+                    document.getElementById('conv-raw').value = text;
+                    showToast("텍스트 원본을 불러왔습니다.");
+                    return;
+                }
+
+                try {
+                    const parsedChat = JSON.parse(text);
+                    if(!parsedChat.messages) parsedChat.messages = [];
+                    
+                    parsedChat.id = Date.now().toString(); 
+                    window.appState.localBackups.unshift(parsedChat);
+                    localStorage.setItem('rp_local_backups', JSON.stringify(window.appState.localBackups));
+                    
+                    closeModals();
+                    openLocalChat(parsedChat.id);
+                } catch(err) {
+                    closeModals();
+                    openConverter();
+                    document.getElementById('conv-raw').value = text;
+                    showToast("JSON 형식이 아닙니다. 원본 텍스트로 불러옵니다.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; 
+        };
+
+        window.copyToClipboard = function(elementId) {
+            const el = document.getElementById(elementId);
+            el.select();
+            el.setSelectionRange(0, 99999); 
+            try {
+                document.execCommand("copy");
+                showToast("복사되었습니다!");
+            } catch (err) {
+                showToast("복사 실패");
+            }
+        };
+
+        window.showToast = function(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            
+            toast.classList.remove('-translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-4', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-100');
+                toast.classList.add('-translate-y-20', 'opacity-0');
+            }, 3000);
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+    </script>
+</body>
+</html>
+
+
+```
